@@ -1,0 +1,1256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Centre</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg: #0b0c12;
+  --panel: #12141e;
+  --panel2: #191c29;
+  --border: #272a3a;
+  --text: #f1f1f7;
+  --muted: #9295a9;
+  --accent: #9275f5;
+  --accent2: #7659df;
+  --green: #45c98b;
+  --red: #ed687b;
+  --yellow: #e8bb62;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+
+button, input, textarea, select { font: inherit; }
+
+button { cursor: pointer; }
+
+.navbar {
+  height: 72px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7%;
+  background: rgba(11,12,18,.94);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(15px);
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.brand span { color: var(--accent); }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.container {
+  width: min(1050px, 90%);
+  margin: 0 auto;
+}
+
+.hero {
+  padding: 85px 0 50px;
+  max-width: 700px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(34px, 6vw, 54px);
+  letter-spacing: -2px;
+  line-height: 1.1;
+  margin: 16px 0;
+}
+
+h2 { letter-spacing: -.7px; }
+
+p { color: var(--muted); line-height: 1.7; }
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 25px 0;
+  gap: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  padding-bottom: 70px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 23px;
+  transition: .2s;
+}
+
+.app-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+
+.card-icon {
+  height: 43px;
+  width: 43px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(146,117,245,.13);
+  color: #b5a3ff;
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+.card h3 { margin: 0 0 9px; }
+
+.card p { font-size: 14px; min-height: 48px; }
+
+.status {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(69,201,139,.12);
+  color: var(--green);
+}
+
+.status.closed {
+  background: rgba(237,104,123,.12);
+  color: var(--red);
+}
+
+.btn {
+  border: 0;
+  padding: 11px 17px;
+  border-radius: 8px;
+  font-weight: 700;
+  color: white;
+  background: var(--accent2);
+  transition: .2s;
+}
+
+.btn:hover { background: var(--accent); }
+
+.btn.secondary {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+}
+
+.btn.danger { background: #8e3444; }
+.btn.small { padding: 7px 11px; font-size: 12px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.form-wrap {
+  max-width: 690px;
+  margin: 65px auto;
+  padding-bottom: 60px;
+}
+
+.form-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+}
+
+.form-group { margin: 23px 0; }
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+input, textarea, select {
+  width: 100%;
+  color: var(--text);
+  background: #0d0f17;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 13px;
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+}
+
+textarea {
+  min-height: 115px;
+  resize: vertical;
+}
+
+select option { background: var(--panel); }
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+.admin-layout { padding: 35px 0 70px; }
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 25px 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.tab.active {
+  background: rgba(146,117,245,.13);
+  color: #c3b6ff;
+  border-color: rgba(146,117,245,.25);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 30px;
+  margin-top: 8px;
+}
+
+.stat span { color: var(--muted); font-size: 12px; }
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th, td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+th { color: var(--muted); font-weight: 600; }
+td { color: var(--text); }
+tr:last-child td { border-bottom: 0; }
+
+.badge {
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: var(--panel2);
+  color: var(--muted);
+}
+
+.badge.accepted { color: var(--green); }
+.badge.declined { color: var(--red); }
+.badge.reviewing { color: var(--yellow); }
+
+.submission {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 12px 0;
+  background: var(--panel);
+}
+
+.answer {
+  background: #0d0f17;
+  padding: 13px;
+  border-radius: 8px;
+  margin-top: 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.hidden { display: none !important; }
+
+.notice {
+  border: 1px solid rgba(146,117,245,.3);
+  background: rgba(146,117,245,.08);
+  border-radius: 9px;
+  padding: 13px;
+  color: #c5b9ff;
+  font-size: 13px;
+  margin: 15px 0;
+}
+
+.error { color: var(--red); }
+.success { color: var(--green); }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 25px 7%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media(max-width:600px) {
+  .navbar { padding: 0 5%; }
+  .hero { padding-top: 55px; }
+  .form-card { padding: 20px; }
+  .admin-header { align-items: flex-start; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="brand">APPLICATION<span>CENTRE</span></div>
+  <div class="nav-actions">
+    <button class="btn secondary small" id="homeButton">Home</button>
+    <button class="btn secondary small" id="adminButton">Admin</button>
+  </div>
+</header>
+
+<main id="app" class="container">
+  <div style="padding:100px 0;text-align:center;color:var(--muted)">
+    Loading Application Centre...
+  </div>
+</main>
+
+<footer>
+  Application Centre · Powered by Supabase
+</footer>
+
+<script>
+// ==================================================
+// CONFIGURATION
+// ==================================================
+
+const SUPABASE_URL = "https://ynsvlznfhmbkharesmcu.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inluc3Zsem5maG1ia2hhcmVzbWN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MTA2MzcsImV4cCI6MjExMjM4NjYzN30.265nW3yAubd7CJBnTPTVBD1eQr_fk--N_nJsWPn44Fo";
+
+// ==================================================
+// INITIALISATION
+// ==================================================
+
+const app = document.getElementById("app");
+
+const configured =
+  SUPABASE_URL.startsWith("https://") &&
+  SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+
+const db = configured
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+let applications = [];
+let submissions = [];
+let selectedApplication = null;
+let responderName = "";
+let currentUser = null;
+let isAdmin = false;
+let adminTab = "submissions";
+
+// ==================================================
+// HELPERS
+// ==================================================
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function dateFormat(value) {
+  return new Date(value).toLocaleString("en-AU", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function notify(message) {
+  alert(message);
+}
+
+function statusBadge(status) {
+  const safe = escapeHTML(status);
+  return `<span class="badge ${safe.toLowerCase()}">${safe}</span>`;
+}
+
+function loading(message = "Loading...") {
+  app.innerHTML = `<div style="padding:100px 0;text-align:center;color:var(--muted)">${escapeHTML(message)}</div>`;
+}
+
+function showError(error) {
+  console.error(error);
+  notify(error.message || "Something went wrong. Please try again.");
+}
+
+function requireDatabase() {
+  if (!db) {
+    notify("Supabase has not been configured yet. Add your project URL and anon key to index.html.");
+    return false;
+  }
+  return true;
+}
+
+// ==================================================
+// DATA
+// ==================================================
+
+async function loadApplications() {
+  if (!requireDatabase()) return;
+
+  const { data, error } = await db
+    .from("applications")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  applications = data || [];
+}
+
+async function loadSubmissions() {
+  const { data, error } = await db
+    .from("submissions")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  submissions = data || [];
+}
+
+// ==================================================
+// PUBLIC HOMEPAGE
+// ==================================================
+
+async function renderHome() {
+  loading("Loading available applications...");
+
+  try {
+    await loadApplications();
+
+    const openApps = applications.filter(item => item.is_open);
+
+    app.innerHTML = `
+      <section class="hero">
+        <div class="eyebrow">Application portal</div>
+        <h1>Find your next <span style="color:var(--accent)">opportunity.</span></h1>
+        <p>
+          Welcome to our application centre. Browse the available
+          opportunities below and submit an application to get started.
+        </p>
+      </section>
+
+      <section>
+        <div class="section-heading">
+          <div>
+            <h2>Available applications</h2>
+            <p style="margin:5px 0">Choose an application to begin.</p>
+          </div>
+          <span class="badge">${openApps.length} available</span>
+        </div>
+
+        <div class="grid">
+          ${openApps.length ? openApps.map(item => `
+            <article class="card app-card">
+              <div class="card-icon">✦</div>
+              <span class="status">OPEN</span>
+              <h3 style="margin-top:15px">${escapeHTML(item.title)}</h3>
+              <p>${escapeHTML(item.description)}</p>
+              <button class="btn" style="width:100%"
+                data-action="apply" data-id="${item.id}">
+                Start application →
+              </button>
+            </article>
+          `).join("") : `
+            <div class="card" style="grid-column:1/-1;text-align:center">
+              <h3>No applications available</h3>
+              <p>There are currently no open applications. Please check back later.</p>
+            </div>
+          `}
+        </div>
+      </section>
+    `;
+
+  } catch (error) {
+    showError(error);
+    app.innerHTML = `
+      <div class="hero">
+        <h1>Application Centre</h1>
+        <p>Unable to load applications. Please check the database configuration.</p>
+        <button class="btn" onclick="renderHome()">Try again</button>
+      </div>`;
+  }
+}
+
+// ==================================================
+// RESPONDER IDENTIFICATION
+// ==================================================
+
+function renderIdentity(application) {
+  selectedApplication = application;
+
+  app.innerHTML = `
+    <div class="form-wrap">
+      <button class="btn secondary small" id="backHome">← Back to applications</button>
+
+      <div style="margin:30px 0">
+        <div class="eyebrow">Step 1 of 2</div>
+        <h1>Before we begin.</h1>
+        <p>Tell us the name you use so we can identify your submission.</p>
+      </div>
+
+      <div class="form-card">
+        <h2>${escapeHTML(application.title)}</h2>
+        <p>${escapeHTML(application.description)}</p>
+
+        <form id="identityForm">
+          <div class="form-group">
+            <label for="responderName">Your responder name *</label>
+            <input id="responderName" name="responderName"
+              placeholder="Enter your Roblox or Discord username"
+              maxlength="80" required>
+            <div class="hint">
+              This name will be displayed to administrators alongside your responses.
+            </div>
+          </div>
+          <button class="btn" type="submit" style="width:100%">
+            Continue to application →
+          </button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+// ==================================================
+// APPLICATION FORM
+// ==================================================
+
+function renderApplicationForm() {
+  const questions = selectedApplication.questions || [];
+
+  app.innerHTML = `
+    <div class="form-wrap">
+      <button class="btn secondary small" id="backIdentity">← Back</button>
+
+      <div style="margin:30px 0">
+        <div class="eyebrow">Step 2 of 2</div>
+        <h1>${escapeHTML(selectedApplication.title)}</h1>
+        <p>Responding as <strong style="color:white">${escapeHTML(responderName)}</strong></p>
+      </div>
+
+      <div class="form-card">
+        <form id="applicationForm">
+          ${questions.map((question, index) => {
+            const type = ["text", "textarea", "number", "email", "select"].includes(question.type)
+              ? question.type : "textarea";
+
+            let field = "";
+
+            if (type === "textarea") {
+              field = `<textarea name="q${index}" ${question.required ? "required" : ""} placeholder="Enter your answer..."></textarea>`;
+            } else if (type === "select") {
+              field = `
+                <select name="q${index}" ${question.required ? "required" : ""}>
+                  <option value="">Select an option</option>
+                  ${(question.options || []).map(option =>
+                    `<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`
+                  ).join("")}
+                </select>`;
+            } else {
+              field = `<input type="${type}" name="q${index}" ${question.required ? "required" : ""} placeholder="Enter your answer...">`;
+            }
+
+            return `
+              <div class="form-group">
+                <label>${index + 1}. ${escapeHTML(question.label)} ${question.required ? "*" : ""}</label>
+                ${field}
+              </div>
+            `;
+          }).join("")}
+
+          <div class="notice">
+            Please ensure your answers are accurate before submitting.
+            Your submission will be visible to authorised administrators.
+          </div>
+
+          <button class="btn" type="submit" style="width:100%">
+            Submit application
+          </button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+async function submitApplication(form) {
+  if (!requireDatabase()) return;
+
+  const questions = selectedApplication.questions || [];
+  const answers = {};
+
+  questions.forEach((question, index) => {
+    const field = form.elements[`q${index}`];
+    answers[question.label] = field ? field.value.trim() : "";
+  });
+
+  const submitButton = form.querySelector("button[type=submit]");
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+
+  const { error } = await db.from("submissions").insert({
+    application_id: selectedApplication.id,
+    responder_name: responderName,
+    answers: answers,
+    status: "Pending"
+  });
+
+  if (error) {
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit application";
+    showError(error);
+    return;
+  }
+
+  renderConfirmation();
+}
+
+// ==================================================
+// SUBMISSION CONFIRMATION
+// ==================================================
+
+function renderConfirmation() {
+  selectedApplication = null;
+
+  app.innerHTML = `
+    <div class="form-wrap" style="text-align:center">
+      <div class="form-card">
+        <div style="font-size:55px;color:var(--green)">✓</div>
+        <div class="eyebrow">Submission successful</div>
+        <h1>Application submitted.</h1>
+        <p>
+          Thank you, <strong style="color:white">${escapeHTML(responderName)}</strong>.
+          Your application has been successfully received.
+        </p>
+        <button class="btn" id="finishButton">Return to homepage</button>
+      </div>
+    </div>
+  `;
+
+  responderName = "";
+}
+
+// ==================================================
+// ADMIN AUTHENTICATION
+// ==================================================
+
+async function renderLogin() {
+  if (!requireDatabase()) return;
+
+  app.innerHTML = `
+    <div class="form-wrap">
+      <div class="form-card">
+        <div class="eyebrow">Restricted access</div>
+        <h1>Administrator login.</h1>
+        <p>Sign in using your authorised administrator account.</p>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Email address</label>
+            <input type="email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" required>
+          </div>
+          <button class="btn" style="width:100%">Sign in</button>
+        </form>
+        <p id="loginError" class="error"></p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("loginForm").onsubmit = async event => {
+    event.preventDefault();
+
+    const form = event.target;
+    const button = form.querySelector("button");
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    const { error } = await db.auth.signInWithPassword({
+      email: form.email.value,
+      password: form.password.value
+    });
+
+    if (error) {
+      document.getElementById("loginError").textContent = error.message;
+      button.disabled = false;
+      button.textContent = "Sign in";
+      return;
+    }
+
+    await checkAdmin();
+  };
+}
+
+async function checkAdmin() {
+  const { data: { user } } = await db.auth.getUser();
+  currentUser = user;
+
+  if (!user) {
+    isAdmin = false;
+    renderLogin();
+    return;
+  }
+
+  const { data, error } = await db.rpc("is_admin");
+
+  if (error || data !== true) {
+    isAdmin = false;
+    await db.auth.signOut();
+    currentUser = null;
+    notify("Your account does not have administrator permissions.");
+    renderLogin();
+    return;
+  }
+
+  isAdmin = true;
+  await renderAdmin();
+}
+
+// ==================================================
+// ADMIN DASHBOARD
+// ==================================================
+
+async function renderAdmin() {
+  if (!isAdmin) return renderLogin();
+
+  loading("Loading administrator dashboard...");
+
+  try {
+    await loadApplications();
+    await loadSubmissions();
+
+    const pending = submissions.filter(s => s.status === "Pending").length;
+    const accepted = submissions.filter(s => s.status === "Accepted").length;
+    const declined = submissions.filter(s => s.status === "Declined").length;
+
+    app.innerHTML = `
+      <div class="admin-layout">
+        <div class="admin-header">
+          <div>
+            <div class="eyebrow">Administration</div>
+            <h1 style="font-size:35px;margin:10px 0">Dashboard</h1>
+            <p style="margin:0">Welcome, ${escapeHTML(currentUser.email)}</p>
+          </div>
+          <button class="btn secondary" id="logoutButton">Sign out</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span>Total submissions</span><strong>${submissions.length}</strong></div>
+          <div class="stat"><span>Pending review</span><strong>${pending}</strong></div>
+          <div class="stat"><span>Accepted</span><strong>${accepted}</strong></div>
+          <div class="stat"><span>Declined</span><strong>${declined}</strong></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab ${adminTab === "submissions" ? "active" : ""}" data-tab="submissions">Submissions</button>
+          <button class="tab ${adminTab === "applications" ? "active" : ""}" data-tab="applications">Applications</button>
+        </div>
+
+        <div id="adminContent">
+          ${adminTab === "submissions" ? renderSubmissions() : renderApplicationManagement()}
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll("[data-tab]").forEach(button => {
+      button.onclick = () => {
+        adminTab = button.dataset.tab;
+        renderAdmin();
+      };
+    });
+
+    document.getElementById("logoutButton").onclick = async () => {
+      await db.auth.signOut();
+      currentUser = null;
+      isAdmin = false;
+      renderHome();
+    };
+
+    attachAdminEvents();
+
+  } catch (error) {
+    showError(error);
+  }
+}
+
+// ==================================================
+// ADMIN: SUBMISSIONS
+// ==================================================
+
+function renderSubmissions() {
+  return `
+    <div class="section-heading">
+      <div>
+        <h2>Received applications</h2>
+        <p>Review responder details and submitted answers.</p>
+      </div>
+      <button class="btn secondary small" id="exportButton">Export CSV ↓</button>
+    </div>
+
+    <div class="form-group">
+      <input id="searchSubmissions" placeholder="Search by responder name or application...">
+    </div>
+
+    <div id="submissionList">
+      ${submissions.length ? submissions.map(submission => {
+        const application = applications.find(a => a.id === submission.application_id);
+        return `
+          <details class="submission" data-search="${escapeHTML((submission.responder_name + " " + (application?.title || "")).toLowerCase())}">
+            <summary style="cursor:pointer">
+              <strong>${escapeHTML(submission.responder_name)}</strong>
+              <span style="color:var(--muted)"> · ${escapeHTML(application?.title || "Unknown application")}</span>
+              <div style="margin-top:10px">
+                ${statusBadge(submission.status)}
+                <span class="hint">${dateFormat(submission.created_at)}</span>
+              </div>
+            </summary>
+
+            <div style="margin-top:20px">
+              <p><strong>Responder:</strong> ${escapeHTML(submission.responder_name)}</p>
+              <p><strong>Submitted:</strong> ${dateFormat(submission.created_at)}</p>
+              <p><strong>Reference:</strong> ${escapeHTML(submission.id)}</p>
+
+              <h3>Responses</h3>
+              ${Object.entries(submission.answers || {}).map(([question, answer]) => `
+                <div style="margin:15px 0">
+                  <label>${escapeHTML(question)}</label>
+                  <div class="answer">${escapeHTML(answer)}</div>
+                </div>
+              `).join("")}
+
+              <div class="form-group">
+                <label>Update application status</label>
+                <select data-status-id="${submission.id}">
+                  ${["Pending", "Reviewing", "Accepted", "Declined"].map(status => `
+                    <option value="${status}" ${submission.status === status ? "selected" : ""}>${status}</option>
+                  `).join("")}
+                </select>
+              </div>
+
+              <button class="btn small danger" data-delete-submission="${submission.id}">
+                Delete submission
+              </button>
+            </div>
+          </details>
+        `;
+      }).join("") : `
+        <div class="card">
+          <h3>No submissions yet</h3>
+          <p>New applications will appear here.</p>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// ==================================================
+// ADMIN: APPLICATION MANAGEMENT
+// ==================================================
+
+function renderApplicationManagement() {
+  return `
+    <div class="section-heading">
+      <div>
+        <h2>Manage applications</h2>
+        <p>Create and manage the applications shown on your homepage.</p>
+      </div>
+    </div>
+
+    <div class="form-card" style="margin-bottom:25px">
+      <h3>Create a new application</h3>
+
+      <form id="createApplicationForm">
+        <div class="form-group">
+          <label>Application title</label>
+          <input name="title" placeholder="e.g. Moderation Application" required maxlength="100">
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" placeholder="Describe this application..." required maxlength="500"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Questions (JSON format)</label>
+          <textarea name="questions" required style="min-height:200px;font-family:monospace">[
+  {
+    "label": "What is your username?",
+    "type": "text",
+    "required": true
+  },
+  {
+    "label": "Why do you want to join our team?",
+    "type": "textarea",
+    "required": true
+  },
+  {
+    "label": "What experience do you have?",
+    "type": "textarea",
+    "required": true
+  }
+]</textarea>
+          <div class="hint">
+            Supported types: text, textarea, number, email and select.
+            Select questions also need an "options" array.
+          </div>
+        </div>
+
+        <button class="btn">Create application</button>
+      </form>
+    </div>
+
+    <h3>Existing applications</h3>
+
+    ${applications.length ? applications.map(item => `
+      <div class="submission">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+          <div>
+            <strong>${escapeHTML(item.title)}</strong>
+            <p style="margin:5px 0">${escapeHTML(item.description)}</p>
+            <span class="status ${item.is_open ? "" : "closed"}">
+              ${item.is_open ? "OPEN" : "CLOSED"}
+            </span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn secondary small" data-toggle-app="${item.id}">
+              ${item.is_open ? "Close" : "Open"}
+            </button>
+            <button class="btn danger small" data-delete-app="${item.id}">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join("") : `<p>No applications created yet.</p>`}
+  `;
+}
+
+// ==================================================
+// ADMIN EVENT HANDLERS
+// ==================================================
+
+function attachAdminEvents() {
+  const search = document.getElementById("searchSubmissions");
+
+  if (search) {
+    search.oninput = () => {
+      const value = search.value.toLowerCase();
+      document.querySelectorAll("[data-search]").forEach(item => {
+        item.classList.toggle("hidden", !item.dataset.search.includes(value));
+      });
+    };
+  }
+
+  const exportButton = document.getElementById("exportButton");
+
+  if (exportButton) exportButton.onclick = exportCSV;
+
+  document.querySelectorAll("[data-status-id]").forEach(select => {
+    select.onchange = async () => {
+      const { error } = await db
+        .from("submissions")
+        .update({ status: select.value })
+        .eq("id", select.dataset.statusId);
+
+      if (error) return showError(error);
+
+      const submission = submissions.find(s => s.id === select.dataset.statusId);
+      if (submission) submission.status = select.value;
+
+      notify("Submission status updated.");
+      await renderAdmin();
+    };
+  });
+
+  document.querySelectorAll("[data-delete-submission]").forEach(button => {
+    button.onclick = async () => {
+      if (!confirm("Permanently delete this submission?")) return;
+
+      const { error } = await db
+        .from("submissions")
+        .delete()
+        .eq("id", button.dataset.deleteSubmission);
+
+      if (error) return showError(error);
+
+      await renderAdmin();
+    };
+  });
+
+  document.querySelectorAll("[data-toggle-app]").forEach(button => {
+    button.onclick = async () => {
+      const item = applications.find(a => a.id === button.dataset.toggleApp);
+      if (!item) return;
+
+      const { error } = await db
+        .from("applications")
+        .update({ is_open: !item.is_open })
+        .eq("id", item.id);
+
+      if (error) return showError(error);
+      await renderAdmin();
+    };
+  });
+
+  document.querySelectorAll("[data-delete-app]").forEach(button => {
+    button.onclick = async () => {
+      if (!confirm("Delete this application? Existing submissions will be retained.")) return;
+
+      const { error } = await db
+        .from("applications")
+        .delete()
+        .eq("id", button.dataset.deleteApp);
+
+      if (error) return showError(error);
+      await renderAdmin();
+    };
+  });
+
+  const createForm = document.getElementById("createApplicationForm");
+
+  if (createForm) {
+    createForm.onsubmit = async event => {
+      event.preventDefault();
+
+      const form = event.target;
+      const button = form.querySelector("button");
+      button.disabled = true;
+
+      try {
+        const questions = JSON.parse(form.questions.value);
+
+        if (!Array.isArray(questions) || questions.length === 0) {
+          throw new Error("Please provide at least one question.");
+        }
+
+        if (questions.some(q =>
+          !q.label ||
+          !["text", "textarea", "number", "email", "select"].includes(q.type) ||
+          (q.type === "select" &&
+            (!Array.isArray(q.options) || q.options.length === 0))
+        )) {
+          throw new Error("One or more questions have an invalid format.");
+        }
+
+        const { error } = await db.from("applications").insert({
+          title: form.title.value.trim(),
+          description: form.description.value.trim(),
+          questions,
+          is_open: true
+        });
+
+        if (error) throw error;
+
+        notify("Application created successfully.");
+        await renderAdmin();
+
+      } catch (error) {
+        showError(error);
+        button.disabled = false;
+      }
+    };
+  }
+}
+
+// ==================================================
+// CSV EXPORT
+// ==================================================
+
+function exportCSV() {
+  const rows = [
+    ["Responder", "Application", "Status", "Submitted", "Answers"],
+    ...submissions.map(s => {
+      const application = applications.find(a => a.id === s.application_id);
+      return [
+        s.responder_name,
+        application?.title || "Unknown",
+        s.status,
+        s.created_at,
+        JSON.stringify(s.answers)
+      ];
+    })
+  ];
+
+  const csv = rows.map(row =>
+    row.map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "applications-export.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+// ==================================================
+// NAVIGATION AND EVENTS
+// ==================================================
+
+document.getElementById("homeButton").onclick = () => {
+  selectedApplication = null;
+  renderHome();
+};
+
+document.getElementById("adminButton").onclick = async () => {
+  if (!requireDatabase()) return;
+  await checkAdmin();
+};
+
+app.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  if (button.dataset.action === "apply") {
+    const application = applications.find(a => a.id === button.dataset.id);
+    if (application && application.is_open) renderIdentity(application);
+  }
+
+  if (button.id === "backHome") renderHome();
+
+  if (button.id === "backIdentity") {
+    renderIdentity(selectedApplication);
+  }
+
+  if (button.id === "finishButton") renderHome();
+});
+
+app.addEventListener("submit", async event => {
+  if (event.target.id === "identityForm") {
+    event.preventDefault();
+
+    const name = event.target.responderName.value.trim();
+    if (!name) return;
+
+    responderName = name;
+    renderApplicationForm();
+  }
+
+  if (event.target.id === "applicationForm") {
+    event.preventDefault();
+
+    if (!event.target.reportValidity()) return;
+
+    await submitApplication(event.target);
+  }
+});
+
+// ==================================================
+// STARTUP
+// ==================================================
+
+async function start() {
+  if (!configured) {
+    app.innerHTML = `
+      <section class="hero">
+        <div class="eyebrow">Welcome</div>
+        <h1>Application<span style="color:var(--accent)"> Centre.</span></h1>
+        <p>Your central place for applications and submissions.</p>
+        <div class="notice">
+          Supabase configuration is required before applications can be submitted.
+          Follow the setup instructions to connect your database.
+        </div>
+      </section>
+    `;
+    return;
+  }
+
+  const { data: { session } } = await db.auth.getSession();
+
+  if (session) {
+    currentUser = session.user;
+    // Public homepage remains the default.
+  }
+
+  await renderHome();
+}
+
+start();
+</script>
+
+</body>
+</html>
